@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0f1e"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="AR Cube"/>
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg"/>
+  <title>AR Cube — WebXR Builder</title>
+  <link rel="stylesheet" href="/src/style.css"/>
+</head>
+<body>
+  <div id="app">
+    <!-- Splash / Permission Screen -->
+    <div id="splash" class="screen active">
+      <div class="splash-bg"></div>
+      <div class="splash-content">
+        <div class="logo-cube">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#00d4ff" stroke-width="1.5" fill="none">
+              <rect x="20" y="40" width="60" height="60" stroke-opacity="0.9"/>
+              <rect x="40" y="20" width="60" height="60" stroke-opacity="0.6"/>
+              <line x1="20" y1="40" x2="40" y2="20"/>
+              <line x1="80" y1="40" x2="100" y2="20"/>
+              <line x1="80" y1="100" x2="100" y2="80"/>
+              <line x1="20" y1="100" x2="40" y2="80"/>
+              <!-- grid lines on front face -->
+              <line x1="40" y1="40" x2="40" y2="100" stroke-opacity="0.3"/>
+              <line x1="60" y1="40" x2="60" y2="100" stroke-opacity="0.3"/>
+              <line x1="20" y1="60" x2="80" y2="60" stroke-opacity="0.3"/>
+              <line x1="20" y1="80" x2="80" y2="80" stroke-opacity="0.3"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="title">AR<span class="accent">CUBE</span></h1>
+        <p class="subtitle">WebXR Augmented Reality Builder</p>
+        <div class="capability-list" id="capList">
+          <div class="cap-item" id="capWebXR">
+            <span class="cap-icon">◎</span>
+            <span>Checking WebXR support…</span>
+          </div>
+          <div class="cap-item" id="capCamera">
+            <span class="cap-icon">◎</span>
+            <span>Checking camera access…</span>
+          </div>
+          <div class="cap-item" id="capHitTest">
+            <span class="cap-icon">◎</span>
+            <span>Checking surface detection…</span>
+          </div>
+        </div>
+        <button id="btnStart" class="btn-primary" disabled>
+          <span class="btn-inner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16" fill="currentColor"/></svg>
+            START AR
+          </span>
+        </button>
+        <p class="hint" id="hintText">Initializing…</p>
+      </div>
+    </div>
+
+    <!-- AR View -->
+    <div id="arView" class="screen">
+      <canvas id="arCanvas"></canvas>
+      <!-- Fallback camera for non-WebXR -->
+      <video id="camVideo" autoplay playsinline muted></video>
+
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-top">
+          <div class="status-bar">
+            <div class="status-pill" id="statusMode">
+              <span class="dot"></span>
+              <span id="modeLabel">INITIALIZING</span>
+            </div>
+            <div class="status-pill" id="statusSurface">
+              <span class="dot"></span>
+              <span id="surfaceLabel">SCANNING</span>
+            </div>
+          </div>
+          <div class="obj-counter">
+            <span class="counter-num" id="objCount">0</span>
+            <span class="counter-label">CUBES</span>
+          </div>
+        </div>
+
+        <div class="crosshair" id="crosshair">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="28" stroke="#00d4ff" stroke-width="1" fill="none" stroke-dasharray="4 4" opacity="0.6"/>
+            <circle cx="30" cy="30" r="4" fill="#00d4ff" opacity="0.9"/>
+            <line x1="30" y1="4" x2="30" y2="14" stroke="#00d4ff" stroke-width="1.5" opacity="0.8"/>
+            <line x1="30" y1="46" x2="30" y2="56" stroke="#00d4ff" stroke-width="1.5" opacity="0.8"/>
+            <line x1="4" y1="30" x2="14" y2="30" stroke="#00d4ff" stroke-width="1.5" opacity="0.8"/>
+            <line x1="46" y1="30" x2="56" y2="30" stroke="#00d4ff" stroke-width="1.5" opacity="0.8"/>
+          </svg>
+        </div>
+
+        <div class="hud-bottom">
+          <button id="btnReset" class="btn-hud">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1,4 1,10 7,10"/><path d="M3.51 15a9 9 0 1 0 .49-4.49"/></svg>
+            RESET
+          </button>
+          <div class="tap-hint" id="tapHint">
+            <span>TAP TO PLACE CUBE</span>
+          </div>
+          <button id="btnExit" class="btn-hud">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            EXIT
+          </button>
+        </div>
+      </div>
+
+      <!-- Surface scan animation -->
+      <div class="scan-overlay" id="scanOverlay">
+        <div class="scan-line"></div>
+      </div>
+    </div>
+
+    <!-- Error Screen -->
+    <div id="errorScreen" class="screen">
+      <div class="error-content">
+        <div class="error-icon">⚠</div>
+        <h2>AR Not Available</h2>
+        <p id="errorMsg">Your device or browser doesn't support WebXR AR.</p>
+        <div class="error-tips">
+          <p><strong>Try:</strong></p>
+          <ul>
+            <li>Android: Chrome with WebXR enabled</li>
+            <li>iOS: Safari 15+ (limited support)</li>
+            <li>Enable camera permissions</li>
+          </ul>
+        </div>
+        <button id="btnRetry" class="btn-primary">RETRY</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

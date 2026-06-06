@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 192 192">
+  <rect width="192" height="192" fill="#0a0f1e"/>
+  <g stroke="#00d4ff" stroke-width="2.5" fill="none" opacity="0.9">
+    <!-- front face -->
+    <rect x="56" y="72" width="64" height="64"/>
+    <!-- back face offset -->
+    <rect x="72" y="56" width="64" height="64"/>
+    <!-- connecting lines -->
+    <line x1="56" y1="72" x2="72" y2="56"/>
+    <line x1="120" y1="72" x2="136" y2="56"/>
+    <line x1="120" y1="136" x2="136" y2="120"/>
+    <line x1="56" y1="136" x2="72" y2="120"/>
+  </g>
+</svg>
