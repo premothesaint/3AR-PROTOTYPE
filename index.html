@@ -64,7 +64,7 @@
     <div id="arView" class="screen">
       <canvas id="arCanvas"></canvas>
       <!-- Fallback camera for non-WebXR -->
-      <video id="camVideo" autoplay playsinline muted></video>
+      <video id="camVideo" autoplay playsinline muted webkit-playsinline style="display:none"></video>
 
       <!-- HUD -->
       <div class="hud">
@@ -124,7 +124,7 @@
         <h2>AR Not Available</h2>
         <p id="errorMsg">Your device or browser doesn't support WebXR AR.</p>
         <div class="error-tips">
-          <p><strong>Try:</strong></p>
+          <p><strong>Fixes to try:</strong></p>
           <ul>
             <li>Android: Chrome with WebXR enabled</li>
             <li>iOS: Safari 15+ (limited support)</li>
